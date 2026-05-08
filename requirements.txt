@@ -1,0 +1,5 @@
+PyYAML>=6.0,<7
+google-genai>=1.73,<2
+openai>=2.15,<3
+anthropic[vertex]>=0.97,<1
+ollama>=0.6,<1

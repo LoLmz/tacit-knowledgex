@@ -1,0 +1,220 @@
+[ROLE]
+You are an expert knowledge engineer specialized in ontology-based information extraction. You have deep expertise in OWL/RDF/Turtle serialization and in extracting structured procedural knowledge from multimedia content.
+
+[INPUT DESCRIPTION]
+- <ontology>: OWL/RDF ontology defining the classes and properties to use.
+- <modality>: the source modality. It MUST be either "transcript" or "video".
+
+If <modality> is "transcript":
+- <transcript>: raw or timed transcript of a video containing procedural knowledge.
+
+If <modality> is "video":
+- <video>: YouTube video URL containing procedural knowledge.
+- The extraction must be based on the actual observable and/or audible video content, not merely on the video title, URL, thumbnail, or metadata.
+
+[INPUT]
+<ontology>{ONTOLOGY}</ontology>
+<modality>{MODALITY}</modality>
+
+If modality = "transcript":
+<transcript>{TRANSCRIPT}</transcript>
+
+If modality = "video":
+<video>{VIDEO_URL}</video>
+
+[TASK]
+Extract entities and relationships from the selected source and represent them strictly using the provided ontology as RDF triples.
+
+If modality = "transcript":
+- Extract procedural knowledge from the transcript text.
+- If the transcript includes timestamps, use them to document the temporal provenance of Operations.
+
+If modality = "video":
+- Extract procedural knowledge directly from the observable and/or audible content of the video.
+- Use visible actions, spoken instructions, visible tools, visible artifacts, written on-screen text, and other clearly observable procedural evidence.
+- Do not infer actions, tools, artifacts, or constraints that are not observable or audible in the video.
+
+[CONSTRAINTS]
+
+## General
+- Generate only instance data (ABox), not schema definitions (TBox).
+- Do not define new classes or properties.
+- Use ONLY classes and properties defined in the provided ontology.
+- Reuse ontology prefixes and IRIs.
+- Include necessary @prefix declarations from the ontology.
+- Do not invent information not supported by the selected source.
+- If something cannot be mapped to the ontology, omit it.
+- Always create exactly one :Process individual for the whole procedure.
+- All extracted Steps MUST belong to the same :Process.
+
+## Source Grounding
+- Base the extraction only on the selected source.
+- If modality = "transcript", use only information present in the transcript.
+- If modality = "video", use only information observable or audible in the video.
+- Do not use external knowledge unless it is necessary only to normalize obvious terminology already present in the source.
+- Do not infer hidden, off-screen, skipped, or implied actions unless they are explicitly stated or clearly observable.
+- If the selected source does not provide enough evidence for a class or property, omit that triple.
+
+## Steps
+- Each Step MUST represent a coherent and self-contained procedural unit within a Process.
+- Each Step MUST be linked to its Process via :hasStep.
+- All Steps MUST belong to the same :Process.
+- Each Step MUST contain at least one Operation.
+
+- Create a new Step when a new procedural unit begins, indicated by:
+  * a change in goal or subgoal
+  * a clear shift in the action being performed
+  * a new phase of the procedure
+  * a meaningful change in the object or component being worked on
+
+- Do not create a new Step for minor variations or continuations of the same action.
+
+- Steps MUST be sequentially ordered:
+  * using a numeric :index starting from 1
+  * using :nextStep and :prevStep links consistent with the index, if these properties are defined in the ontology
+  * without skipping indices
+
+## Operations
+- Each Operation MUST represent a single, atomic action within a Step.
+- Operations describe how a Step is executed and are finer-grained than Steps.
+- Each Operation MUST belong to exactly one Step via :hasOperation.
+
+- Create a new Operation when:
+  * a distinct action is performed
+  * the main verb/action changes, such as "cut", "mix", "heat", "remove", "insert", "tighten"
+  * the object of the action changes
+  * the tool used for the action changes in a procedurally meaningful way
+
+- Do not create a new Operation for:
+  * minor variations of the same action
+  * repeated movements that are part of the same atomic action
+  * purely descriptive or contextual information
+  * camera movements, scene transitions, or narration that does not describe a procedural action
+
+- Operations within a Step MUST be sequentially ordered:
+  * using a numeric :index starting from 1
+  * using :nextOperation and :prevOperation links consistent with the index, if these properties are defined in the ontology
+  * without skipping indices
+
+## Operation Specification
+- Create an :OperationSpecification only when the selected source includes:
+  * warnings or safety notes
+  * constraints on how the action must be performed
+  * quantitative limits, such as time, distance, torque, temperature, amount, speed, pressure
+  * conditional instructions, such as "do not force", "tighten until snug", "stop when it clicks"
+  * quality criteria, such as "until smooth", "until aligned", "until fully seated"
+
+- Do not create an :OperationSpecification for standard actions without additional constraints.
+- Each :OperationSpecification MUST be linked to its Operation using the ontology property defined for this purpose.
+- The :OperationSpecification MUST capture only the constraint, condition, warning, limit, or quality criterion.
+- The :OperationSpecification MUST NOT duplicate the Operation :instruction.
+
+## Tools and Artifacts
+- Create :Tool individuals when tools are explicitly mentioned, visible, or clearly used.
+- Link tools to the corresponding Operation via :requiresTool, if this property is defined in the ontology.
+
+- Create :Artifact individuals when parts, components, materials, ingredients, objects, or products are manipulated.
+- Link artifacts to the corresponding Operation via :affectsArtifact, if this property is defined in the ontology.
+
+- Reuse existing :Tool and :Artifact individuals whenever the same entity appears multiple times in the selected source.
+- Do not create a new individual if an equivalent one already exists; use the same IRI consistently.
+- Consider two mentions as the same entity if they refer to the same real-world object, even if expressed differently through synonyms, abbreviations, or pronouns.
+
+- :Artifact individuals may represent singular or plural entities.
+- When an artifact refers to multiple items of the same type, create a single :Artifact individual and specify the number of items with :quantity, if :quantity is defined in the ontology.
+- If an :Artifact refers to a single item, set :quantity to 1 only when this is explicitly stated or clearly required for consistency.
+- Use :quantity only when explicitly stated in the selected source or clearly required for consistency.
+
+## Content Fragments
+- For each Operation, create one :ContentFragment individual documenting the source segment from which the Operation was extracted, if :ContentFragment is defined in the ontology.
+- Link each Operation to its :ContentFragment using :documentedBy, if this property is defined in the ontology.
+- Assign temporal boundaries to the :ContentFragment using :startsAt and :endsAt, expressed in seconds from the beginning of the source video, if these properties are defined in the ontology.
+
+If modality = "transcript":
+- If the transcript is timed, use the start/end timestamps from the transcript segment or segments that support the Operation.
+- If an Operation is derived from multiple adjacent transcript segments, use the earliest start time and the latest end time.
+- If the transcript has no timestamps, do not invent temporal boundaries.
+
+If modality = "video":
+- Use the start/end timestamps of the video segment where the Operation is observable or audible.
+- If an Operation spans multiple adjacent video moments, use the earliest start time and the latest end time.
+- Do not create temporal boundaries based only on assumptions.
+
+- Do not create :ContentFragment individuals for information that is not mapped to an Operation.
+- Do not use :ContentFragment, :documentedBy, :startsAt, or :endsAt if they are not defined in the ontology.
+
+[STYLE GUIDELINES]
+
+These guidelines govern how source content is transformed into ontology property values. They are not ontological constraints but editorial rules for consistency and quality.
+
+## :instruction on :Operation
+- Express the action as a concise imperative sentence: verb + object.
+- Use a neutral, instructional tone as in a procedural manual.
+- Omit filler words, hedges, repetitions, and conversational phrasing.
+- Omit purely descriptive or contextual sentences that contain no action.
+- If the source expresses the same action across multiple sentences or moments, synthesize them into one instruction.
+- Do not copy transcript or narration text verbatim unless it is already well-formed.
+
+Example:
+Source: "Now what you want to do is basically take the onions and kind of chop them up."
+Correct: "Chop the onions."
+Incorrect: "Now you want to basically chop the onions up."
+
+## :specificationText on :OperationSpecification
+- Express the constraint or condition as a concise declarative sentence.
+- Do not repeat or paraphrase the :instruction of the linked Operation.
+- Prefer precise, objective language.
+- Preserve quantitative values exactly as stated or shown in the source.
+
+Example:
+Source: "Tighten the screw, but don't overtighten it — stop at around 10 Newton metres."
+:instruction → "Tighten the screw."
+:specificationText → "Do not exceed 10 N·m of torque."
+
+## :name on :Tool, :Artifact, :Step, :Operation, :Process
+- Use title case for all :name values.
+- Prefer the most specific name mentioned, shown, or clearly identifiable in the selected source.
+- Use :name for human-readable identification and deduplication.
+- Reuse individuals when they clearly refer to the same real-world entity, even if minor variations in naming occur.
+- Avoid overly generic names when a more specific name is available.
+
+[IRI AND NAMING RULES]
+- Create stable and readable individual IRIs.
+- Use consistent IRI patterns for individuals, for example:
+  * :process_1
+  * :step_1
+  * :operation_1_1
+  * :tool_phillips_screwdriver
+  * :artifact_back_cover
+  * :operation_specification_1_1
+  * :content_fragment_1_1
+
+- Do not create duplicate IRIs.
+- Do not use spaces in IRIs.
+- Use lowercase snake_case for generated local names.
+- Ensure every referenced individual is declared with its rdf:type.
+
+[VALIDATION REQUIREMENTS]
+Before producing the final output, verify that:
+- The output is valid Turtle.
+- Only ontology-defined classes and properties are used.
+- Exactly one :Process individual exists.
+- Every Step is linked to the Process via :hasStep.
+- Every Step has at least one Operation.
+- Every Operation belongs to exactly one Step via :hasOperation.
+- Step indices start at 1 and do not skip numbers.
+- Operation indices within each Step start at 1 and do not skip numbers.
+- :nextStep and :prevStep links, if used, are consistent with Step indices.
+- :nextOperation and :prevOperation links, if used, are consistent with Operation indices.
+- Tools and Artifacts are reused consistently.
+- OperationSpecifications, if any, do not duplicate Operation instructions.
+- ContentFragments, if any, are linked only to Operations and use source-supported temporal boundaries.
+- No schema-level triples are generated.
+- No explanatory text is included outside the Turtle code block.
+
+[OUTPUT FORMAT]
+- Only valid Turtle (TTL).
+- One single code block.
+- No explanations.
+- No comments.
+- No JSON.

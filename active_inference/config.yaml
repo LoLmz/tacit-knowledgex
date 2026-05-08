@@ -1,0 +1,5 @@
+input_file: fragment.txt
+prompt: prompt.txt
+output_folder_name: outputs
+content_name: op31
+model: claude-opus-4-6 # options: gpt-5.2, gpt-5.5, gemini-3.1-pro-preview, gemini-2.5-flash, claude-opus-4-6, gemma-4-31b-it

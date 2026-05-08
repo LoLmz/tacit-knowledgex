@@ -1,0 +1,321 @@
+@prefix : <https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@base <https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/> .
+
+<https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/> rdf:type owl:Ontology .
+
+#################################################################
+#    Annotation properties
+#################################################################
+
+###  http://purl.org/dc/terms/description
+dcterms:description rdf:type owl:AnnotationProperty .
+
+
+#################################################################
+#    Object Properties
+#################################################################
+
+###  https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/affectsArtifact
+:affectsArtifact rdf:type owl:ObjectProperty ;
+                 rdfs:domain [ rdf:type owl:Class ;
+                               owl:unionOf ( :Operation
+                                             :Step
+                                           )
+                             ] ;
+                 rdfs:range :Artifact ;
+                 dcterms:description "Links an operation or a step to the artifact involved in it." ;
+                 rdfs:label "affects artifact" .
+
+
+###  https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/firstOperation
+:firstOperation rdf:type owl:ObjectProperty ;
+                rdfs:subPropertyOf :hasOperation ;
+                rdfs:domain :Step ;
+                rdfs:range :Operation ;
+                dcterms:description "Indicates the first operation to be executed within a step." ;
+                rdfs:label "first operation" .
+
+
+###  https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/firstStep
+:firstStep rdf:type owl:ObjectProperty ;
+           rdfs:subPropertyOf :hasStep ;
+           rdfs:domain :Process ;
+           rdfs:range :Step ;
+           dcterms:description "Indicates the first step to be executed within a process." ;
+           rdfs:label "first step" .
+
+
+###  https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/hasOperation
+:hasOperation rdf:type owl:ObjectProperty ;
+              rdfs:domain :Step ;
+              rdfs:range :Operation ;
+              dcterms:description "Links a step to the operation that is performed within it" ;
+              rdfs:label "has operation" .
+
+
+###  https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/hasSpecification
+:hasSpecification rdf:type owl:ObjectProperty ;
+                  rdfs:domain :Operation ;
+                  rdfs:range :OperationSpecification ;
+                  dcterms:description "Links an operation to one or more specifications that describe how it should be performed, including qualitative criteria or quantitative parameters." ;
+                  rdfs:label "has specification" .
+
+
+###  https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/hasStep
+:hasStep rdf:type owl:ObjectProperty ;
+         rdfs:domain :Process ;
+         rdfs:range :Step ;
+         dcterms:description "Connects a process to one of its constituent steps." ;
+         rdfs:label "has step" .
+
+
+###  https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/lastOperation
+:lastOperation rdf:type owl:ObjectProperty ;
+               rdfs:subPropertyOf :hasOperation ;
+               rdfs:domain :Step ;
+               rdfs:range :Operation ;
+               dcterms:description "Indicates the last operation to be executed within a step" ;
+               rdfs:label "last operation" .
+
+
+###  https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/lastStep
+:lastStep rdf:type owl:ObjectProperty ;
+          rdfs:subPropertyOf :hasStep ;
+          rdfs:domain :Process ;
+          rdfs:range :Step ;
+          dcterms:description "Indicates the last step to be executed within a process." ;
+          rdfs:label "last step" .
+
+
+###  https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/next
+:next rdf:type owl:ObjectProperty ;
+      rdfs:domain owl:Thing ;
+      rdfs:range owl:Thing ;
+      dcterms:description "Relates an entity to the next element in a sequence or ordered process." ;
+      rdfs:label "next" .
+
+
+###  https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/nextOperation
+:nextOperation rdf:type owl:ObjectProperty ;
+               rdfs:subPropertyOf :next ;
+               rdfs:domain :Operation ;
+               rdfs:range :Operation ;
+               dcterms:description "Links an operation to the subsequent operation in the execution sequence." ;
+               rdfs:label "next operation" .
+
+
+###  https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/nextStep
+:nextStep rdf:type owl:ObjectProperty ;
+          rdfs:subPropertyOf :next ;
+          rdfs:domain :Step ;
+          rdfs:range :Step ;
+          dcterms:description "Links a step to the following step within the same process or procedure." ;
+          rdfs:label "next step" .
+
+
+###  https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/prev
+:prev rdf:type owl:ObjectProperty ;
+      rdfs:domain owl:Thing ;
+      rdfs:range owl:Thing ;
+      dcterms:description "Relates an entity to the previous element in a sequence or ordered process." ;
+      rdfs:label "previous" .
+
+
+###  https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/prevOperation
+:prevOperation rdf:type owl:ObjectProperty ;
+               rdfs:subPropertyOf :prev ;
+               rdfs:domain :Operation ;
+               rdfs:range :Operation ;
+               dcterms:description "Links an operation to the preceding operation in the execution sequence." ;
+               rdfs:label "previous operation" .
+
+
+###  https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/prevStep
+:prevStep rdf:type owl:ObjectProperty ;
+          rdfs:subPropertyOf :prev ;
+          rdfs:domain :Step ;
+          rdfs:range :Step ;
+          dcterms:description "Links a step to the preceding step within the same process or procedure." ;
+          rdfs:label "previous step" .
+
+
+###  https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/requiresTool
+:requiresTool rdf:type owl:ObjectProperty ;
+              rdfs:domain [ rdf:type owl:Class ;
+                            owl:unionOf ( :Operation
+                                          :Step
+                                        )
+                          ] ;
+              rdfs:range :Tool ;
+              dcterms:description "Relates an operation or step to the tool or instrument used to perform it." ;
+              rdfs:label "requires tool" .
+
+###  https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/documentedBy
+:documentedBy rdf:type owl:ObjectProperty ;
+              rdfs:domain :Operation ;
+              rdfs:range :ContentFragment ;
+              dcterms:description "Links an Operation to the ContentFragment from which it is derived" ;
+              rdfs:label "documented by" .
+
+
+#################################################################
+#    Data properties
+#################################################################
+
+###  https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/color
+:color rdf:type owl:DatatypeProperty ;
+       rdfs:domain [ rdf:type owl:Class ;
+                     owl:unionOf ( :Artifact
+                                   :Tool
+                                 )
+                   ] ;
+       rdfs:range xsd:string ;
+       dcterms:description "Specifies the color of a tool or component, expressed as a textual value." ;
+       rdfs:label "color" .
+
+
+###  https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/description
+:description rdf:type owl:DatatypeProperty ;
+             rdfs:domain [ rdf:type owl:Class ;
+                           owl:unionOf ( :Artifact
+                                         :Tool
+                                       )
+                         ] ;
+             rdfs:range xsd:string ;
+             dcterms:description "Provides a textual description detailing the characteristics or purpose of a tool or an artifact." ;
+             rdfs:label "description" .
+
+
+###  https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/index
+:index rdf:type owl:DatatypeProperty ;
+       rdfs:domain [ rdf:type owl:Class ;
+                     owl:unionOf ( :Operation
+                                   :Step
+                                 )
+                   ] ;
+       rdfs:range xsd:int ;
+       dcterms:description "Indicates the numerical position of a step or operation within an ordered sequence." ;
+       rdfs:label "index" .
+
+
+###  https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/instruction
+:instruction rdf:type owl:DatatypeProperty ;
+             rdfs:domain :Operation ;
+             rdfs:range xsd:string ;
+             dcterms:description "Provides detailed textual instructions on how to perform the operation." ;
+             rdfs:label "instruction" .
+
+
+###  https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/material
+:material rdf:type owl:DatatypeProperty ;
+          rdfs:domain [ rdf:type owl:Class ;
+                        owl:unionOf ( :Artifact
+                                      :Tool
+                                    )
+                      ] ;
+          rdfs:range xsd:string ;
+          dcterms:description "Specifies the material composition of a component or tool." ;
+          rdfs:label "material" .
+
+
+###  https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/name
+:name rdf:type owl:DatatypeProperty ;
+      rdfs:domain [ rdf:type owl:Class ;
+                    owl:unionOf ( :Artifact
+                                  :Operation
+                                  :Process
+                                  :Step
+                                  :Tool
+                                )
+                  ] ;
+      rdfs:range xsd:string ;
+      dcterms:description "Indicates the name or identifier of a component, a tool or an agent" ;
+      rdfs:label "name" .
+
+
+###  https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/quantity
+:quantity rdf:type owl:DatatypeProperty ;
+          rdfs:domain :Artifact ;
+          rdfs:range xsd:positiveInteger ;
+          dcterms:description "Specifies how many items of the same type are represented by the individual. For example, if one :Artifact denotes “4 screws”, the individual represents the screws and :quantity has value 4." ;
+          rdfs:label "quantity" .
+
+
+###  https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/specificationText
+:specificationText rdf:type owl:DatatypeProperty ;
+                   rdfs:domain :OperationSpecification ;
+                   rdfs:range xsd:string ;
+                   dcterms:description """Captures the constraints, conditions, or execution parameters 
+associated with an OperationSpecification. Unlike :instruction, 
+which describes what to do, :specificationText expresses how or 
+under what conditions the operation must be performed.""" ;
+                   rdfs:label "Operation Specification text" .
+
+###  https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/endsAt
+:endsAt rdf:type owl:DatatypeProperty ;
+        rdfs:domain :ContentFragment ;
+        rdfs:range xsd:decimal ;
+        dcterms:description "ends at" ,
+                            """indicates the ending position of a ContentFragment within the original Content resource.
+For temporal media such as video or audio, it represents the time offset from the beginning of the resource, typically expressed in seconds.""" .
+
+###  https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/startsAt
+:startsAt rdf:type owl:DatatypeProperty ;
+          rdfs:domain :ContentFragment ;
+          rdfs:range xsd:decimal ;
+          dcterms:description """indicates the starting position of a ContentFragment within the original Content resource.
+For temporal media such as video or audio, it represents the time offset from the beginning of the resource, typically expressed in seconds.""" ;
+          rdfs:label "start at" .
+
+#################################################################
+#    Classes
+#################################################################
+
+###  https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/Artifact
+:Artifact rdf:type owl:Class ;
+          dcterms:description "A part or element of a larger whole. In particular, a part or component used in an assembly or manufacturing process. For example, screws, drawers, and the top of a piece of furniture are considered components. Tools used in the assembly process, however, are not included — for instance, a screwdriver or a hammer used to assemble the furniture are not artifacts." ;
+          rdfs:label "Artifact" .
+
+
+###  https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/Operation
+:Operation rdf:type owl:Class ;
+           dcterms:description "A specific action performed during a step. Operations affect artifacts and may involve tools or equipment. Each operation has an instruction describing how to execute it." ;
+           rdfs:label "Operation" .
+
+
+###  https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/OperationSpecification
+:OperationSpecification rdf:type owl:Class ;
+                        dcterms:description "Defines how an operation should be performed, including qualitative criteria (e.g., stop hammering when the sound changes) or quantitative parameters (e.g., tighten to 10 N·m or use sandpaper with grit 2000)." ;
+                        rdfs:label "operation specification" .
+
+
+###  https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/Process
+:Process rdf:type owl:Class ;
+         dcterms:description "A structured set of ordered steps that describe a complete assembly, disassembly, or maintenance procedure. A process typically has a defined first step, a series of intermediate steps, and a last step." ;
+         rdfs:label "Process" .
+
+
+###  https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/Step
+:Step rdf:type owl:Class ;
+      dcterms:description "A single, ordered step within a process. Each step involves one or more operations performed on artifacts using specific tools. Steps are linked through sequential relations (e.g., next, prev) and can be indexed to preserve the original order of the procedure." ;
+      rdfs:label "Step" .
+
+
+###  https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/Tool
+:Tool rdf:type owl:Class ;
+      dcterms:description "An instrument or material used to perform one or more operations on components. Tools can include physical instruments (e.g., screwdriver, suction cup) or auxiliary materials (e.g., isopropyl alcohol, adhesive strips) used during the procedure." ;
+      rdfs:label "Tool" .
+
+###  https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/ContentFragment
+:ContentFragment rdf:type owl:Class ;
+                 dcterms:description """A ContentFragment denotes a delimited part of a Content resource used for annotation or knowledge extraction.
+It may correspond to a temporal segment of a video or audio file, a textual excerpt, or a visual region within an image.""" ;
+                 rdfs:label "content fragment" .
+
+###  Generated by the OWL API (version 4.5.29.2024-05-13T12:11:03Z) https://github.com/owlcs/owlapi

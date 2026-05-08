@@ -1,0 +1,8 @@
+ontology: input/ontology.ttl
+input_file: input/transcript_example.json
+prompt: input/prompt.txt
+yt_url: # URL of the youtube video 
+output_folder_name: output
+content_name: iPhone_11_battery_replacement
+modality: transcript # options: video, transcript
+model: gemma-4-31b-it # options: gpt-oss:120b llama3.3:70b-instruct-fp16 llama3, qwen2.5vl, qwen2.5, llama3.3, gpt-oss, gemma3, deepseek-r1, gpt-5.2, gpt-5.5, gemini-3.1-pro-preview, gemini-2.5-flash, claude-opus-4-6, gemma-3-27b-it

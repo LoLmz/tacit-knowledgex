@@ -1,0 +1,474 @@
+@prefix : <https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+#################################################################
+#    SHACL shapes for the iFixit ontology
+#
+#    These shapes validate:
+#    - class membership for resources using ontology properties;
+#    - object-property domains and ranges;
+#    - datatype-property domains and datatypes;
+#    - minimal structural completeness for processes, steps, operations,
+#      operation specifications, and content fragments.
+#
+#    The shapes are intentionally not closed, so a KG may contain additional
+#    project-specific properties without failing validation.
+#################################################################
+
+#################################################################
+#    Reusable node expressions
+#################################################################
+
+:StepOrOperationShape
+    a sh:NodeShape ;
+    sh:or (
+        [ sh:class :Step ]
+        [ sh:class :Operation ]
+    ) .
+
+:ArtifactOrToolShape
+    a sh:NodeShape ;
+    sh:or (
+        [ sh:class :Artifact ]
+        [ sh:class :Tool ]
+    ) .
+
+:NamedEntityShape
+    a sh:NodeShape ;
+    sh:or (
+        [ sh:class :Artifact ]
+        [ sh:class :Operation ]
+        [ sh:class :Process ]
+        [ sh:class :Step ]
+        [ sh:class :Tool ]
+    ) .
+
+#################################################################
+#    Class shapes
+#################################################################
+
+:ProcessShape
+    a sh:NodeShape ;
+    sh:targetClass :Process ;
+    sh:targetSubjectsOf :hasStep, :firstStep, :lastStep ;
+    sh:class :Process ;
+    sh:property [
+        sh:path :name ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "A Process must have exactly one string name." ;
+    ] ;
+    sh:property [
+        sh:path :hasStep ;
+        sh:class :Step ;
+        sh:minCount 1 ;
+        sh:message "A Process must have at least one hasStep value, and each value must be a Step." ;
+    ] ;
+    sh:property [
+        sh:path :firstStep ;
+        sh:class :Step ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "A Process must have exactly one firstStep, and it must be a Step." ;
+    ] ;
+    sh:property [
+        sh:path :lastStep ;
+        sh:class :Step ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "A Process must have exactly one lastStep, and it must be a Step." ;
+    ] ;
+    sh:sparql [
+        sh:message "The firstStep of a Process must also be listed among its hasStep values." ;
+        sh:select """
+            PREFIX : <https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/>
+            SELECT $this
+            WHERE {
+                $this :firstStep ?step .
+                FILTER NOT EXISTS { $this :hasStep ?step . }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        sh:message "The lastStep of a Process must also be listed among its hasStep values." ;
+        sh:select """
+            PREFIX : <https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/>
+            SELECT $this
+            WHERE {
+                $this :lastStep ?step .
+                FILTER NOT EXISTS { $this :hasStep ?step . }
+            }
+        """ ;
+    ] .
+
+:StepShape
+    a sh:NodeShape ;
+    sh:targetClass :Step ;
+    sh:targetSubjectsOf :hasOperation, :firstOperation, :lastOperation, :nextStep, :prevStep ;
+    sh:class :Step ;
+    sh:property [
+        sh:path :name ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "A Step must have exactly one string name." ;
+    ] ;
+    sh:property [
+        sh:path :index ;
+        sh:datatype xsd:int ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:minInclusive 1 ;
+        sh:message "A Step must have exactly one positive integer index encoded as xsd:int." ;
+    ] ;
+    sh:property [
+        sh:path :hasOperation ;
+        sh:class :Operation ;
+        sh:minCount 1 ;
+        sh:message "A Step must have at least one hasOperation value, and each value must be an Operation." ;
+    ] ;
+    sh:property [
+        sh:path :firstOperation ;
+        sh:class :Operation ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "A Step must have exactly one firstOperation, and it must be an Operation." ;
+    ] ;
+    sh:property [
+        sh:path :lastOperation ;
+        sh:class :Operation ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "A Step must have exactly one lastOperation, and it must be an Operation." ;
+    ] ;
+    sh:property [
+        sh:path :nextStep ;
+        sh:class :Step ;
+        sh:maxCount 1 ;
+        sh:message "A Step can have at most one nextStep, and it must be a Step." ;
+    ] ;
+    sh:property [
+        sh:path :prevStep ;
+        sh:class :Step ;
+        sh:maxCount 1 ;
+        sh:message "A Step can have at most one prevStep, and it must be a Step." ;
+    ] ;
+    sh:property [
+        sh:path :affectsArtifact ;
+        sh:class :Artifact ;
+        sh:message "A Step affectsArtifact value must be an Artifact." ;
+    ] ;
+    sh:property [
+        sh:path :requiresTool ;
+        sh:class :Tool ;
+        sh:message "A Step requiresTool value must be a Tool." ;
+    ] ;
+    sh:sparql [
+        sh:message "The firstOperation of a Step must also be listed among its hasOperation values." ;
+        sh:select """
+            PREFIX : <https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/>
+            SELECT $this
+            WHERE {
+                $this :firstOperation ?operation .
+                FILTER NOT EXISTS { $this :hasOperation ?operation . }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        sh:message "The lastOperation of a Step must also be listed among its hasOperation values." ;
+        sh:select """
+            PREFIX : <https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/>
+            SELECT $this
+            WHERE {
+                $this :lastOperation ?operation .
+                FILTER NOT EXISTS { $this :hasOperation ?operation . }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        sh:message "A Step must not point to itself with nextStep or prevStep." ;
+        sh:select """
+            PREFIX : <https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/>
+            SELECT $this
+            WHERE {
+                { $this :nextStep $this . }
+                UNION
+                { $this :prevStep $this . }
+            }
+        """ ;
+    ] .
+
+:OperationShape
+    a sh:NodeShape ;
+    sh:targetClass :Operation ;
+    sh:targetSubjectsOf :instruction, :hasSpecification, :documentedBy, :nextOperation, :prevOperation ;
+    sh:class :Operation ;
+    sh:property [
+        sh:path :name ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "An Operation must have exactly one string name." ;
+    ] ;
+    sh:property [
+        sh:path :index ;
+        sh:datatype xsd:int ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:minInclusive 1 ;
+        sh:message "An Operation must have exactly one positive integer index encoded as xsd:int." ;
+    ] ;
+    sh:property [
+        sh:path :instruction ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:message "An Operation must have at least one string instruction." ;
+    ] ;
+    sh:property [
+        sh:path :affectsArtifact ;
+        sh:class :Artifact ;
+        sh:message "An Operation affectsArtifact value must be an Artifact." ;
+    ] ;
+    sh:property [
+        sh:path :requiresTool ;
+        sh:class :Tool ;
+        sh:message "An Operation requiresTool value must be a Tool." ;
+    ] ;
+    sh:property [
+        sh:path :hasSpecification ;
+        sh:class :OperationSpecification ;
+        sh:message "An Operation hasSpecification value must be an OperationSpecification." ;
+    ] ;
+    sh:property [
+        sh:path :documentedBy ;
+        sh:class :ContentFragment ;
+        sh:message "An Operation documentedBy value must be a ContentFragment." ;
+    ] ;
+    sh:property [
+        sh:path :nextOperation ;
+        sh:class :Operation ;
+        sh:maxCount 1 ;
+        sh:message "An Operation can have at most one nextOperation, and it must be an Operation." ;
+    ] ;
+    sh:property [
+        sh:path :prevOperation ;
+        sh:class :Operation ;
+        sh:maxCount 1 ;
+        sh:message "An Operation can have at most one prevOperation, and it must be an Operation." ;
+    ] ;
+    sh:sparql [
+        sh:message "An Operation must not point to itself with nextOperation or prevOperation." ;
+        sh:select """
+            PREFIX : <https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/>
+            SELECT $this
+            WHERE {
+                { $this :nextOperation $this . }
+                UNION
+                { $this :prevOperation $this . }
+            }
+        """ ;
+    ] .
+
+:ArtifactShape
+    a sh:NodeShape ;
+    sh:targetClass :Artifact ;
+    sh:targetObjectsOf :affectsArtifact ;
+    sh:targetSubjectsOf :quantity ;
+    sh:class :Artifact ;
+    sh:property [
+        sh:path :name ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "An Artifact must have exactly one string name." ;
+    ] ;
+    sh:property [
+        sh:path :description ;
+        sh:datatype xsd:string ;
+        sh:message "An Artifact description value must be a string." ;
+    ] ;
+    sh:property [
+        sh:path :color ;
+        sh:datatype xsd:string ;
+        sh:message "An Artifact color value must be a string." ;
+    ] ;
+    sh:property [
+        sh:path :material ;
+        sh:datatype xsd:string ;
+        sh:message "An Artifact material value must be a string." ;
+    ] ;
+    sh:property [
+        sh:path :quantity ;
+        sh:datatype xsd:positiveInteger ;
+        sh:minInclusive 1 ;
+        sh:message "An Artifact quantity value must be a positive integer." ;
+    ] .
+
+:ToolShape
+    a sh:NodeShape ;
+    sh:targetClass :Tool ;
+    sh:targetObjectsOf :requiresTool ;
+    sh:class :Tool ;
+    sh:property [
+        sh:path :name ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "A Tool must have exactly one string name." ;
+    ] ;
+    sh:property [
+        sh:path :description ;
+        sh:datatype xsd:string ;
+        sh:message "A Tool description value must be a string." ;
+    ] ;
+    sh:property [
+        sh:path :color ;
+        sh:datatype xsd:string ;
+        sh:message "A Tool color value must be a string." ;
+    ] ;
+    sh:property [
+        sh:path :material ;
+        sh:datatype xsd:string ;
+        sh:message "A Tool material value must be a string." ;
+    ] .
+
+:OperationSpecificationShape
+    a sh:NodeShape ;
+    sh:targetClass :OperationSpecification ;
+    sh:targetObjectsOf :hasSpecification ;
+    sh:targetSubjectsOf :specificationText ;
+    sh:class :OperationSpecification ;
+    sh:property [
+        sh:path :specificationText ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:message "An OperationSpecification must have at least one string specificationText." ;
+    ] .
+
+:ContentFragmentShape
+    a sh:NodeShape ;
+    sh:targetClass :ContentFragment ;
+    sh:targetObjectsOf :documentedBy ;
+    sh:targetSubjectsOf :startsAt, :endsAt ;
+    sh:class :ContentFragment ;
+    sh:property [
+        sh:path :startsAt ;
+        sh:datatype xsd:decimal ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:minInclusive 0 ;
+        sh:message "A ContentFragment must have exactly one non-negative decimal startsAt value." ;
+    ] ;
+    sh:property [
+        sh:path :endsAt ;
+        sh:datatype xsd:decimal ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:minInclusive 0 ;
+        sh:message "A ContentFragment must have exactly one non-negative decimal endsAt value." ;
+    ] ;
+    sh:sparql [
+        sh:message "A ContentFragment startsAt value must be less than or equal to its endsAt value." ;
+        sh:select """
+            PREFIX : <https://istc.cnr.it/ontologies/knowledgex/iFixitOntology/>
+            SELECT $this
+            WHERE {
+                $this :startsAt ?start ;
+                      :endsAt ?end .
+                FILTER (?start > ?end)
+            }
+        """ ;
+    ] .
+
+#################################################################
+#    Domain and range shapes for union domains
+#################################################################
+
+:AffectsArtifactDomainRangeShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf :affectsArtifact ;
+    sh:node :StepOrOperationShape ;
+    sh:property [
+        sh:path :affectsArtifact ;
+        sh:class :Artifact ;
+        sh:minCount 1 ;
+        sh:message "affectsArtifact can be used only from a Step or Operation, and must point to an Artifact." ;
+    ] .
+
+:RequiresToolDomainRangeShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf :requiresTool ;
+    sh:node :StepOrOperationShape ;
+    sh:property [
+        sh:path :requiresTool ;
+        sh:class :Tool ;
+        sh:minCount 1 ;
+        sh:message "requiresTool can be used only from a Step or Operation, and must point to a Tool." ;
+    ] .
+
+:ArtifactToolDatatypeDomainShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf :color, :description, :material ;
+    sh:node :ArtifactOrToolShape ;
+    sh:property [
+        sh:path :color ;
+        sh:datatype xsd:string ;
+        sh:message "color can be used only from an Artifact or Tool, and must be a string." ;
+    ] ;
+    sh:property [
+        sh:path :description ;
+        sh:datatype xsd:string ;
+        sh:message "description can be used only from an Artifact or Tool, and must be a string." ;
+    ] ;
+    sh:property [
+        sh:path :material ;
+        sh:datatype xsd:string ;
+        sh:message "material can be used only from an Artifact or Tool, and must be a string." ;
+    ] .
+
+:NameDomainDatatypeShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf :name ;
+    sh:node :NamedEntityShape ;
+    sh:property [
+        sh:path :name ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:message "name can be used only from an Artifact, Operation, Process, Step, or Tool, and must be a string." ;
+    ] .
+
+:IndexDomainDatatypeShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf :index ;
+    sh:node :StepOrOperationShape ;
+    sh:property [
+        sh:path :index ;
+        sh:datatype xsd:int ;
+        sh:minInclusive 1 ;
+        sh:message "index can be used only from a Step or Operation, and must be a positive xsd:int." ;
+    ] .
+
+#################################################################
+#    Generic sequencing properties
+#################################################################
+
+:NextShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf :next ;
+    sh:property [
+        sh:path :next ;
+        sh:nodeKind sh:BlankNodeOrIRI ;
+        sh:message "next must point to an RDF resource." ;
+    ] .
+
+:PrevShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf :prev ;
+    sh:property [
+        sh:path :prev ;
+        sh:nodeKind sh:BlankNodeOrIRI ;
+        sh:message "prev must point to an RDF resource." ;
+    ] .

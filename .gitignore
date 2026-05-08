@@ -1,0 +1,45 @@
+# OS/editor files
+.DS_Store
+Thumbs.db
+
+# Python cache/build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+*.egg-info/
+
+# Local virtual environments
+.venv/
+venv/
+env/
+.iswc/
+.active/
+**/.active/
+
+# Secrets and local credentials
+.env
+.env.*
+!.env.example
+secrets.yaml
+**/secrets.yaml
+claude_credentials.json
+**/claude_credentials.json
+credentials.json
+**/credentials.json
+*credentials*.json
+*.pem
+*.key
+
+# Generated outputs
+LAG/output/
+active_inference/outputs/
+active_inference/output.json
+active_inference/op*.json
+
+# Logs
+*.log
